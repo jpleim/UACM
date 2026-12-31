@@ -758,13 +758,13 @@ CONTAINS
             T2_NEW     = T2_NDG_NEW(I,J)
             VAPPRS     = SVP1 * EXP(SVP2 * (T2_OLD - SVPT0) / ( T2_OLD - SVP3))
             QSBT       = EP_2 * VAPPRS / (SFCPRS - VAPPRS)          
-            RH2_OLD    = 100.*Q2_NDG_OLD(I,J) / QSBT   ! qv in sfdda files are 100 x too low in Paris
+            RH2_OLD    = Q2_NDG_OLD(I,J) / QSBT   ! qv in sfdda files are 100 x too low in Paris
             VAPPRS     = SVP1 * EXP(SVP2 * (T2_NEW - SVPT0) / (T2_NEW - SVP3))
             QSBT       = EP_2 * VAPPRS / (SFCPRS - VAPPRS)          
-            RH2_NEW    = 100.*Q2_NDG_NEW(I,J) / QSBT
+            RH2_NEW    = Q2_NDG_NEW(I,J) / QSBT
             RH2OBS     = CORB * RH2_OLD +  CORE * RH2_NEW  
             T2OBS(I,J) = CORB * T2_OLD +  CORE * T2_NEW
-            Q2OBS(I,J) = CORB * 100.*Q2_NDG_OLD(I,J) +  CORE * 100.*Q2_NDG_NEW(I,J)
+            Q2OBS(I,J) = CORB * Q2_NDG_OLD(I,J) +  CORE * Q2_NDG_NEW(I,J)
 !           SNOBS = CORB * SN_NDG_OLD(I,J) +  CORE * SN_NDG_NEW(I,J)  
           ENDIF
 
@@ -1890,9 +1890,15 @@ CONTAINS
            DA     = 6.2831853071795862 * (JULIAN-1)/365.
            EOT    = (0.000075 + 0.001868 * COS(DA) - 0.032077 * SIN(DA) &
                     -0.014615 * COS(2*DA) - 0.04089 * SIN(2*DA)) * (229.18)
-           XT24   = MOD(XTIME,1440.) + EOT
-           TLOCTM = GMT + XT24/60. + XLONIJ/15.
-           HRA    = 15. * (TLOCTM - 12.)   ! Hour angle in degrees
+!           XT24   = MOD(XTIME,1440.) + EOT
+!           TLOCTM = GMT + XT24/60. + XLONIJ/15.
+!           HRA    = 15. * (TLOCTM - 12.)   ! Hour angle in degrees
+           
+           XT24   = MOD(XTIME,1440.0) + EOT
+           TLOCTM = MODULO(GMT + XT24/60.0 + XLONIJ/15.0, 24.0)
+           HRA    = 15.0 * (TLOCTM - 12.0)
+
+        !-----------------------------------------------------------------------------------------
 
         !-----------------------------------------------------------------------------------------
         ! Anthropogenic Heat Flux Estimation from Urban Grid Cells ---------------
@@ -2298,7 +2304,7 @@ CONTAINS
               RADWL_FNL = (1.0 - WLALB)*RADWL + (1.0 - WLALB)*SWDIFWL + (1.0 - WLALB)*  &
                    (1.0 - 2.0*SKVFWL)*MW + (1.0 - WLALB)*SKVFWL*MR                    ! Total SW radiation absorbed by the walls surface
              
-              GSW_URB = URBF*RADST_FNL + (1.0-URBF)*SOLDN*(1.0-ALB)        ! Total SW radiation absorbed at the ground in an urban grid cell
+              GSW_URB = RADST_FNL         ! Total SW radiation absorbed at the ground in an urban grid cell
               GSW_WL  = RADWL_FNL                                          ! Total SW radiation absorbed at the walls in an urban grid cell
 !            IF(HGTBDG.GT.40.0.AND.SWDDIR.GT.200.)print*,' HGTBDG,SWDDIR=',HGTBDG,SWDDIR,RADWL
            ENDIF
