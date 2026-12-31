@@ -524,12 +524,12 @@ CONTAINS
         TMPFX     = HFX(I)  / (cpair(i) * DENSX(I,1))
         TMPVTCON  = 1.0 + EP1 * QVS(I,1)                             ! COnversion factor for virtual temperature
         WS1       = SQRT(US(I,1)**2 + VS(I,1)**2)                    ! Level 1 wind speed
-        TST(I)    = -TMPFX / UST(I)
-        QST(I)    = -QFX(I) / (UST(I)*DENSX(I,1))
         USTM(I)   = UST(I) * WS1 / wspd(i)
         THV1      = TMPVTCON * THETA(I,1) 
         IF (ispxurb .AND. URBF(I) .GT. 0.0.and.HGTBDG(I) .GT.0.0) THEN
           UST(I) = MAX(UST(I),UST_ST(I))   
+          TST(I)    = -TMPFX / UST(I)
+          QST(I)    = -QFX(I) / (UST(I)*DENSX(I,1))          
 !          TSTT(I) = -(TMPFX+TMPFX_RF(I)) / UST(I) 
           TFXT = -(TMPFX+TMPFX_RF(I) + TMPFX_WL(I))
           QFXT = -(QFX(I)+QFX_RF(I)) / (DENSX(I,1))
@@ -538,6 +538,8 @@ CONTAINS
 
           TSTV(I) = (TFXT*TMPVTCON + THV1*EP1*QFXT)/USTT(I)
         ELSE
+          TST(I)    = -TMPFX / UST(I)
+          QST(I)    = -QFX(I) / (UST(I)*DENSX(I,1))
           TSTV(I) = TST(I)*TMPVTCON + THV1*EP1*QST(I)
           USTT(I) = UST(i)
         ENDIF
@@ -1150,10 +1152,11 @@ CONTAINS
       REAL, DIMENSION( its:ite ), INTENT(IN)     :: DENSX_CAN, TMPFX_RF, TMPFX_WL, MOISFX_RF
       INTEGER, INTENT(IN) :: NLCAT
       REAL, DIMENSION( ims:ime,1:NLCAT ), INTENT(IN)  :: LANDUSEF
-      INTEGER, DIMENSION( its:ite )  :: KSL, URBF
+      INTEGER, DIMENSION( its:ite )  :: KSL
+      REAL,    DIMENSION( its:ite )  :: URBF
       logical, intent(in) :: ispxurb
       INTEGER :: CNP
-
+      
       LOGICAL, SAVE :: FIRSTIME = .TRUE.
       LOGICAL :: eof
       INTEGER :: stat, c2, r
@@ -1234,7 +1237,7 @@ CONTAINS
             STOP ' must be NLCD40 or MODISF '
           ENDIF
         ENDIF
-        IF(URBF(I).LT.0.05) URBF(I)=-1.0
+        IF(URBF(I).LT.0.05 .OR. HGTBDG(I).LE.0.0) URBF(I)=-1.0
         !-- Estimation of the Urban canopy height level (Model-level)
         IF (ISPXURB .AND. (URBF(I) .GT. 0.0)) THEN   !temp hack for testing
           DO K = kts,kte
@@ -2206,7 +2209,13 @@ CONTAINS
 
       if (ispxurb) then
         UST_WL =0.0
+        UST_RF = 0.0
+        UST_ST = 0.0
         DO I = its,ite
+          UST_ST_U = 0.0
+          UST_ST_V = 0.0
+          UST_RF_U = 0.0
+          UST_RF_V = 0.0
 
         !-DDY urban
 
