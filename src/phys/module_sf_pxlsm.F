@@ -1834,9 +1834,13 @@ CONTAINS
            DA     = 6.2831853071795862 * (JULIAN-1)/365.
            EOT    = (0.000075 + 0.001868 * COS(DA) - 0.032077 * SIN(DA) &
                     -0.014615 * COS(2*DA) - 0.04089 * SIN(2*DA)) * (229.18)
-           XT24   = MOD(XTIME,1440.) + EOT
-           TLOCTM = GMT + XT24/60. + XLONIJ/15.
-           HRA    = 15. * (TLOCTM - 12.)   ! Hour angle in degrees
+!           XT24   = MOD(XTIME,1440.) + EOT
+!           TLOCTM = GMT + XT24/60. + XLONIJ/15.
+!           HRA    = 15. * (TLOCTM - 12.)   ! Hour angle in degrees
+
+           XT24   = MOD(XTIME,1440.0) + EOT
+           TLOCTM = MODULO(GMT + XT24/60.0 + XLONIJ/15.0, 24.0)
+           HRA    = 15.0 * (TLOCTM - 12.0)
 
         !-----------------------------------------------------------------------------------------
         ! Anthropogenic Heat Flux Estimation from Urban Grid Cells ---------------
@@ -2240,7 +2244,7 @@ CONTAINS
               RADST_FNL = (1.0 - RDALBBR)*RADST + (1.0 - RDALBBR)*SWDIFRD + (1.0 - RDALBBR)*(1.0 - SKVFRD)*MW                                            ! Total SW radiation absorbed by the road surface
               RADWL_FNL = (1.0 - WLALB)*RADWL + (1.0 - WLALB)*SWDIFWL + (1.0 - WLALB)*(1.0 - 2.0*SKVFWL)*MW + (1.0 - WLALB)*SKVFWL*MR                    ! Total SW radiation absorbed by the walls surface
 
-              GSW_URB = URBF*RADST_FNL + (1.0-URBF)*SOLDN*(1.0-ALB)        ! Total SW radiation absorbed at the ground in an urban grid cell
+              GSW_URB = RADST_FNL        ! Total SW radiation absorbed at the ground in an urban grid cell
               GSW_WL  = RADWL_FNL                                          ! Total SW radiation absorbed at the walls in an urban grid cell
 !            IF(HGTBDG.GT.40.0.AND.SWDDIR.GT.200.)print*,' HGTBDG,SWDDIR=',HGTBDG,SWDDIR,RADWL
            ENDIF
